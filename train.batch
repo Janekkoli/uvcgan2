@@ -10,7 +10,6 @@
 #SBATCH --mem=32GB
 #SBATCH --gres=gpu:1               # Request 1 GPU
 #SBATCH --time=13:00:00            # Walltime limit (HH:MM:SS)
-#SBATCH --nodelist=rysy-n9
 
 # Create logs directory for job stdout/stderr
 mkdir -p logs

@@ -48,10 +48,7 @@ def get_transfer_preset(cmdargs):
     #     f"_g({GEN_PRESETS[cmdargs.gen]['model']})_pretrain-{cmdargs.gen}"
     # )
 
-    base_model = (
-    'crystalSmall/'
-    'BertFirstonlysynththen60normal'
-)
+    base_model = "/lu/tetyda/home/jk426853/uvcgan2/outdir/crystalSmall/canal1batch40"
     return {
         'base_model' : base_model,
         'transfer_map'  : {
@@ -64,171 +61,6 @@ def get_transfer_preset(cmdargs):
     }
 
 cmdargs   = parse_cmdargs()
-args_dict = {
-    'batch_size' : cmdargs.batch_size,
-    'data' : {
-        'datasets' : [
-            {
-                'dataset' : {
-                    'name'   : 'image-domain-hierarchy',
-                    'domain' : domain,
-                    'path'   : 'crystal160',
-                },
-                'shape'           : (3, 160, 160),
-                'transform_train' : [
-                    { 'name' : 'random-rotation', 'degrees' : 10, },
-                    'random-flip-horizontal',
-                ],
-                'transform_test' : None,
-            } for domain in [ 'real', 'synth' ]
-        ],
-        'merge_type' : 'unpaired',
-        'workers'    : 4,
-    },
-    'epochs'      : 500,
-    'discriminator' : {
-        'model'      : 'basic',
-        'model_args' : { 'shrink_output' : False, },
-        'optimizer'  : {
-            'name'  : 'Adam',
-            'lr'    : 1e-5,  # ZMIANA: Zmniejszono z 1e-4, aby osłabić zbyt silny dyskryminator
-            'betas' : (0.5, 0.99),
-        },
-        'weight_init' : {
-            'name'      : 'normal',
-            'init_gain' : 0.02,
-        },
-        'spectr_norm' : True,
-    },
-    'generator' : {
-        **GEN_PRESETS[cmdargs.gen],
-        'optimizer'  : {
-            'name'  : 'Adam',
-            'lr'    :  5e-5, #cmdargs.lr_gen,  # Zalecana wartość w cmdargs to 1e-4 lub 5e-5
-            'betas' : (0.5, 0.99),
-        },
-        'weight_init' : {
-            'name'      : 'normal',
-            'init_gain' : 0.02,
-        },
-    },
-    'model' : 'uvcgan2',
-    'model_args' : {
-        'lambda_a'        : 10.0,  # ZMIANA: Zwiększenie wagi cyklu A (jeśli cmdargs.lambda_cyc było < 10)
-        'lambda_b'        : 10.0,  # ZMIANA: Zwiększenie wagi cyklu B (jeśli cmdargs.lambda_cyc było < 10)
-        'lambda_idt'      : 0.05,
-        'avg_momentum'    : 0.9999,
-        'head_queue_size' : 3,
-        'head_config'     : {
-            'name'            : BH_PRESETS[cmdargs.head],
-            'input_features'  : 512,
-            'output_features' : 1,
-            'activ'           : 'leakyrelu',
-        },
-    },
-    'gradient_penalty' : {
-        'center'    : 0,
-        'lambda_gp' : 10,
-        'mix_type'  : 'real-fake',
-        'reduction' : 'mean',
-    },
-    
-    'loss'            : 'lsgan',
-    'steps_per_epoch' : 500,  # ZMIANA: Zmniejszono z 2000 na 500
-    'transfer'        : get_transfer_preset(cmdargs),
-    'label'  : (
-        f'{cmdargs.gen}-{cmdargs.head}_({cmdargs.no_pretrain}'
-        f':{cmdargs.lambda_cyc}:{cmdargs.lambda_gp}:{cmdargs.lr_gen}'
-        f':bs{cmdargs.batch_size})'
-    ),
-    'outdir' : os.path.join(ROOT_OUTDIR, 'crystalSmall', 'crystalSmall_chatFixNoIdentityFix'),
-    'log_level'  : 'DEBUG',
-    'checkpoint' : 5,
-}
-
-args_dict_v2 = {
-    'batch_size' : cmdargs.batch_size,
-    'data' : {
-        'datasets' : [
-            {
-                'dataset' : {
-                    'name'   : 'image-domain-hierarchy',
-                    'domain' : domain,
-                    'path'   : 'crystal160',
-                },
-                'shape'           : (3, 160, 160),
-                'transform_train' : [
-                    { 'name' : 'random-rotation', 'degrees' : 10, },
-                    'random-flip-horizontal',
-                ],
-                'transform_test' : None,
-            } for domain in [ 'real', 'synth' ]
-        ],
-        'merge_type' : 'unpaired',
-        'workers'    : 4,
-    },
-    'epochs'      : 500,
-    'discriminator' : {
-        'model'      : 'basic',
-        'model_args' : { 'shrink_output' : False, },
-        'optimizer'  : {
-            'name'  : 'Adam',
-            'lr'    : 2e-5,  # ZMIANA: Zmniejszono z 1e-4, aby osłabić zbyt silny dyskryminator
-            'betas' : (0.5, 0.99),
-        },
-        'weight_init' : {
-            'name'      : 'normal',
-            'init_gain' : 0.02,
-        },
-        'spectr_norm' : True,
-    },
-    'generator' : {
-        **GEN_PRESETS[cmdargs.gen],
-        'optimizer'  : {
-            'name'  : 'Adam',
-            'lr'    :  5e-5, #cmdargs.lr_gen,  # Zalecana wartość w cmdargs to 1e-4 lub 5e-5
-            'betas' : (0.5, 0.99),
-        },
-        'weight_init' : {
-            'name'      : 'normal',
-            'init_gain' : 0.02,
-        },
-    },
-    'model' : 'uvcgan2',
-    'model_args' : {
-        'lambda_a'        : 10.0,  # ZMIANA: Zwiększenie wagi cyklu A (jeśli cmdargs.lambda_cyc było < 10)
-        'lambda_b'        : 10.0,  # ZMIANA: Zwiększenie wagi cyklu B (jeśli cmdargs.lambda_cyc było < 10)
-        'lambda_idt'      : 0,
-        'avg_momentum'    : 0.9999,
-        'head_queue_size' : 3,
-        'head_config'     : {
-            'name'            : BH_PRESETS[cmdargs.head],
-            'input_features'  : 512,
-            'output_features' : 1,
-            'activ'           : 'leakyrelu',
-        },
-    },
-    'gradient_penalty' : {
-        'center'    : 0,
-        'lambda_gp' : 10,
-        'mix_type'  : 'real-fake',
-        'reduction' : 'mean',
-    },
-    
-    'loss'            : 'lsgan',
-    'steps_per_epoch' : 500,  # ZMIANA: Zmniejszono z 2000 na 500
-    'transfer'        : get_transfer_preset(cmdargs),
-    'label'  : (
-        f'{cmdargs.gen}-{cmdargs.head}_({cmdargs.no_pretrain}'
-        f':{cmdargs.lambda_cyc}:{cmdargs.lambda_gp}:{cmdargs.lr_gen}'
-        f':bs{cmdargs.batch_size})'
-    ),
-    'outdir' : os.path.join(ROOT_OUTDIR, 'crystalSmall', 'crystalSmall_chatFixNoIdentityFixv2'),
-    'log_level'  : 'DEBUG',
-    'checkpoint' : 5,
-}
-
-
 
 args_dict_v3 = {
     'batch_size' : cmdargs.batch_size,
@@ -240,12 +72,15 @@ args_dict_v3 = {
                     'domain' : domain,
                     'path'   : 'crystal160',
                 },
-                'shape'           : (3, 160, 160),
+                'shape'           : (1, 160, 160),
                 'transform_train' : [
+                    { 'name' : 'grayscale', 'num_output_channels' : 1, },
                     { 'name' : 'random-rotation', 'degrees' : 10, },
                     'random-flip-horizontal',
                 ],
-                'transform_test' : None,
+                'transform_test' : {
+                    'name' : 'grayscale', 'num_output_channels' : 1,
+                },
             } for domain in [ 'real', 'synth' ]
         ],
         'merge_type' : 'unpaired',
@@ -307,7 +142,7 @@ args_dict_v3 = {
         f':{cmdargs.lambda_cyc}:{cmdargs.lambda_gp}:{cmdargs.lr_gen}'
         f':bs{cmdargs.batch_size})'
     ),
-    'outdir' : os.path.join(ROOT_OUTDIR, 'crystalSmall', 'crystalSmall_chatFixNoIdentityFixv3'),
+    'outdir' : os.path.join(ROOT_OUTDIR, 'crystalSmall', 'crystalSmall_Fixv3_1canal'),
     'log_level'  : 'DEBUG',
     'checkpoint' : 5,
 }
