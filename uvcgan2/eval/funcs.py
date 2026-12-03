@@ -26,6 +26,9 @@ def tensor_to_image(tensor):
         result = result.squeeze(0)
 
     result = result.transpose((1, 2, 0))
+    if result.shape[2] == 1:
+        result = result[:, :, 0]
+
     return result
 
 def override_config(config, config_overrides):

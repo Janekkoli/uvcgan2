@@ -22,5 +22,5 @@ source /lu/tetyda/home/jk426853/miniforge3/bin/activate uvcgan2
 
 
 # Execute training script
-python3 scripts/crystal/train_crystalWGAN.py --batch-size 4
+python3 scripts/crystal/train_crystalWGAN.py --batch-size 4 
 

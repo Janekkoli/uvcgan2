@@ -18,6 +18,11 @@ def parse_cmdargs():
         help = 'disable usage of the pre-trained generator'
     )
     parser.add_argument(
+        '--pretrain-base', dest = 'pretrain_base', type = str,
+        default = None,
+        help = 'relative OUTDIR path to a one-channel pretrained model'
+    )
+    parser.add_argument(
         '--lambda-gp', dest = 'lambda_gp', type = float,
         default = 10.0, help = 'magnitude of the WGAN-GP penalty'
     )
@@ -38,11 +43,11 @@ def parse_cmdargs():
 
 
 def get_transfer_preset(cmdargs):
-    if cmdargs.no_pretrain:
+    if cmdargs.no_pretrain or cmdargs.pretrain_base is None:
         return None
 
     return {
-        'base_model' : 'crystalSmall/BertFirstonlysynththen60normal',
+        'base_model' : cmdargs.pretrain_base,
         'transfer_map' : {
             'gen_ab' : 'encoder',
             'gen_ba' : 'encoder',
@@ -64,12 +69,15 @@ args_dict = {
                     'domain' : domain,
                     'path'   : 'crystal160',
                 },
-                'shape'           : (3, 160, 160),
+                'shape'           : (1, 160, 160),
                 'transform_train' : [
+                    { 'name' : 'grayscale', 'num_output_channels' : 1, },
                     { 'name' : 'random-rotation', 'degrees' : 10, },
                     'random-flip-horizontal',
                 ],
-                'transform_test' : None,
+                'transform_test' : {
+                    'name' : 'grayscale', 'num_output_channels' : 1,
+                },
             } for domain in [ 'real', 'synth' ]
         ],
         'merge_type' : 'unpaired',
@@ -131,7 +139,7 @@ args_dict = {
         f':{cmdargs.lr_gen}:{cmdargs.lr_disc}'
         f':bs{cmdargs.batch_size})'
     ),
-    'outdir' : os.path.join(ROOT_OUTDIR, 'crystalSmall', 'crystalWGAN45h'),
+    'outdir' : os.path.join(ROOT_OUTDIR, 'crystalSmall', 'crystalWGAN45h1canalNopretrain'),
     'log_level'  : 'DEBUG',
     'checkpoint' : 15,
 }

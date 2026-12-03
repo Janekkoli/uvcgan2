@@ -6,6 +6,7 @@ from uvcgan2.torch.select import extract_name_kwargs
 TRANSFORM_DICT = {
     'center-crop'            : transforms.CenterCrop,
     'color-jitter'           : transforms.ColorJitter,
+    'grayscale'              : transforms.Grayscale,
     'random-crop'            : transforms.RandomCrop,
     'random-flip-vertical'   : transforms.RandomVerticalFlip,
     'random-flip-horizontal' : transforms.RandomHorizontalFlip,
@@ -13,6 +14,7 @@ TRANSFORM_DICT = {
     'resize'                 : transforms.Resize,
     'CenterCrop'             : transforms.CenterCrop,
     'ColorJitter'            : transforms.ColorJitter,
+    'Grayscale'              : transforms.Grayscale,
     'RandomCrop'             : transforms.RandomCrop,
     'RandomVerticalFlip'     : transforms.RandomVerticalFlip,
     'RandomHorizontalFlip'   : transforms.RandomHorizontalFlip,
