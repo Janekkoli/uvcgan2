@@ -48,9 +48,10 @@ def get_transfer_preset(cmdargs):
     #     f"_g({GEN_PRESETS[cmdargs.gen]['model']})_pretrain-{cmdargs.gen}"
     # )
 
-    base_model = "/lu/tetyda/home/jk426853/uvcgan2/outdir/crystalSmall/canal1batch40"
+    #base_model = "/lu/tetyda/home/jk426853/uvcgan2/outdir/crystalSmall/canal1batch40"
+
     return {
-        'base_model' : base_model,
+        #'base_model' : base_model,
         'transfer_map'  : {
             'gen_ab' : 'encoder',
             'gen_ba' : 'encoder',
